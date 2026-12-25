@@ -179,3 +179,11 @@ aside.studio [data-ls=close]{flex:none;width:44px;height:44px;border-radius:50%;
 
 #top b::before,#nav>b::before{content:"";display:inline-block;width:1.7em;height:1.7em;margin-right:.35em;vertical-align:middle;background:url(logo.png) center/contain no-repeat}
 #nav>b::before{display:block;width:56px;height:56px;margin:0 0 8px}
+
+/* Cinema Diary poster gallery: small posters in rows, details open on tap */
+.grid.posters{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.grid.posters .card{border:1px solid var(--line);border-radius:5px;box-shadow:none;background:none}
+.grid.posters .card>div:not(.ph-cover){display:none}
+.grid.posters .card>img{aspect-ratio:2/3;cursor:pointer}
+.grid.posters .ph-cover{padding:10px 6px}.grid.posters .ph-cover b{font-size:13px}.grid.posters .ph-cover span{font-size:10px}
+@media(max-width:600px){.grid.posters{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.grid.posters .ph-cover{padding:6px 3px;gap:3px}.grid.posters .ph-cover b{font-size:10px}.grid.posters .ph-cover span{display:none}}
