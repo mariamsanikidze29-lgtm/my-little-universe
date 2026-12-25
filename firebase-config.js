@@ -1,0 +1,2 @@
+/* Public identifiers of the Firebase project (not secrets). Data is protected by firestore.rules. */
+window.FB_CONFIG={apiKey:"AIzaSyCO2LotFjZC0qDZvdfmXKqpuU5Oct8y5Sk",authDomain:"my-little-universe-c08f8.firebaseapp.com",projectId:"my-little-universe-c08f8",storageBucket:"my-little-universe-c08f8.firebasestorage.app",messagingSenderId:"347218412655",appId:"1:347218412655:web:cdfa96b4d6d62679d5b99a"};

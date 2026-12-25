@@ -1,0 +1,17 @@
+.au{position:fixed;inset:0;z-index:1000;overflow:auto;background:radial-gradient(circle at 50% -10%,#72263Bcc 0,#43121F66 30%,transparent 60%) #070304;color:#F5F0E7;display:flex;padding:24px;font-family:Jost,'Noto Serif Georgian',system-ui,sans-serif}
+.au-stars{position:fixed;inset:0;pointer-events:none}.au-stars svg{width:100%;height:100%}.au-stars path{fill:none;vector-effect:non-scaling-stroke}.au-l{stroke:#C6A15B;stroke-width:1;opacity:.4}.au-s{stroke:#F5E6BF;stroke-width:4;stroke-linecap:round}
+@media(max-width:600px){.au-stars{opacity:.35}}
+.au-panel{position:relative;margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;width:min(420px,100%)}
+.au h2{margin:0;font:italic 500 34px/1.25 'Cormorant Garamond','Noto Serif Georgian',serif;color:#D8BF8A}
+.au-logo{width:84px;height:84px}.au-sub,.au-note,.au-text{margin:0;line-height:1.6;color:#c9ae9f;font-size:14px}.au-note{font-size:12.5px}.au-text{text-align:left;align-self:stretch}.au h2{overflow-wrap:anywhere}@media(max-width:600px){.au h2{font-size:28px}}
+.au-google{display:flex;align-items:center;justify-content:center;gap:12px;width:min(300px,100%);min-height:52px;border:0;border-radius:8px;background:linear-gradient(90deg,#D8BF8A,#C6A15B);color:#241217;font:500 15px Jost,'Noto Serif Georgian',sans-serif;box-shadow:0 0 28px #C6A15B55;cursor:pointer}.au-google:disabled{opacity:.7}
+.au-google i{font-style:normal;width:26px;height:26px;line-height:26px;border-radius:50%;background:#fff}
+.au-btn{width:min(300px,100%);min-height:44px;border-radius:8px;border:1px solid #C6A15B;background:transparent;color:#F5F0E7;font:400 14px Jost,'Noto Serif Georgian',sans-serif;cursor:pointer}
+.au-danger{border-color:#e39aa6;color:#e39aa6}
+.au-link{background:none;border:0;padding:4px;color:#D8BF8A;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}.au-del{color:#e39aa6}
+.au-error{margin:0;color:#ffb4bf;font-size:13px;max-width:300px}
+.au-langs{display:flex;gap:8px}.au-lang{min-height:36px;padding:0 16px;border-radius:30px;border:1px solid #C6A15B66;background:transparent;color:#F5F0E7;cursor:pointer;font:400 13px Jost,'Noto Serif Georgian',sans-serif}.au-lang[aria-pressed=true]{background:#C6A15B33;border-color:#C6A15B}
+.au-av{width:72px;height:72px;flex:none;border-radius:50%;background:#5B1728;border:1px solid #C6A15B;display:flex;align-items:center;justify-content:center;font:italic 500 32px 'Bodoni Moda','Noto Serif Georgian',serif;color:#D8BF8A}
+.au-line{width:min(300px,100%);display:flex;justify-content:space-between;font-size:13px}.au-gold{color:#D8BF8A;white-space:nowrap}
+.au-bar{width:min(300px,100%);height:6px;flex:none;border-radius:4px;background:#C6A15B26;overflow:hidden}.au-bar span{display:block;height:6px;background:linear-gradient(90deg,#72263B,#C6A15B)}
+.au-chip{position:fixed;right:14px;bottom:48px;z-index:7;width:46px;height:46px;border-radius:50%;background:#5B1728;border:1px solid #C6A15B;color:#D8BF8A;font:italic 500 22px 'Bodoni Moda','Noto Serif Georgian',serif;cursor:pointer;box-shadow:0 0 18px #000a}

@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each signed-in Google user can reach only their own folder. Everything else is denied.
+    match /users/{uid}/docs/{doc} {
+      function mine() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      allow read, delete: if mine();
+      allow create, update: if mine()
+        && request.resource.data.keys().hasOnly(['k','h','i','n','t','d'])
+        && request.resource.data.d is string
+        && request.resource.data.d.size() <= 300000;
+    }
+  }
+}
