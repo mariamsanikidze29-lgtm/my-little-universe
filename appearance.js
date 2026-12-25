@@ -61,7 +61,7 @@ function apply(){let el=$('#lookcss');if(!el){el=document.createElement('style')
 /* ---------- the studio panel ---------- */
 const swatch=(label,key,val,set)=>`<div class="ls-c"><input type="color" data-lc="${key}" value="${val}" aria-label="${esc(label)}"><span>${esc(label)}</span>${set?`<button class="tool" data-lx="${key}" aria-label="Reset ${esc(label)}">↺</button>`:''}</div>`;
 function frameShapes(p,top){p.innerHTML=`<div class="row between"><h3>Appearance Studio</h3><button class="tool" data-ls="close" aria-label="Close">✕</button></div>${tabs()}${SHAPES.html()}`;p.scrollTop=top}
-const tabs=()=>`<div class="row">${[['site','Website'],['graph','Knowledge Universe'],['shapes','Main symbol']].map(([k,v])=>`<button class="btn sm ${tab===k?'on':''}" data-ls="${k}">${v}</button>`).join('')}</div>`;
+const tabs=()=>`<div class="row">${[['site','Website'],['shapes','Main symbol']].map(([k,v])=>`<button class="btn sm ${tab===k?'on':''}" data-ls="${k}">${v}</button>`).join('')}</div>`;
 function panel(){let p=$('#studio');if(!p){p=document.createElement('aside');p.id='studio';p.className='studio';p.setAttribute('aria-label','Appearance Studio');document.body.append(p)}
 if(tab==='shapes')return frameShapes(p,p.scrollTop);
 const l=look(),s=l[tab],d=tab==='site'?DEFS[mode()]:GDEF,items=tab==='site'?SITE:GRAPH,top=p.scrollTop;section=section||(PAGES[page]?page:'home');
