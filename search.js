@@ -48,13 +48,28 @@ function prompt(t,q,kind){const ka=I18N.lang==='ka';
  return`Search the web for ${t==='book'?'books':kind==='TV series'?'TV series':'movies'} matching this query (a title${t==='book'?' or an author':''}, possibly in Georgian or English): ${JSON.stringify(q)}.
 Return ONLY a JSON array of at most 6 real matches, best first. Each object has: ${fields}, "desc" (1-3 sentences in your own words, in ${ka?'Georgian':'English'}), "url" (the address of a page you actually found that confirms this item).
 Use "" for anything you could not confirm. Never guess or invent an item, ISBN, rating or address. If nothing matches, return [].`}
+/* Without Claude (own hosting) the search uses free public catalogues; no key is needed. */
+const getJSON=async(u,signal)=>{const r=await fetch(u,{signal});if(!r.ok)throw{code:'http'};return r.json()};
+const plain=h=>new DOMParser().parseFromString(String(h||''),'text/html').body.textContent||'';
+const art=u=>u?{src:u.replace(/^http:/,'https:'),ai:false}:undefined;
+async function books(q,signal){const d=await getJSON('https://openlibrary.org/search.json?limit=6&fields=key,title,author_name,first_publish_year,isbn,number_of_pages_median,cover_i&q='+encodeURIComponent(q),signal);
+ return(d.docs||[]).map(b=>({title:b.title,author:(b.author_name||[]).slice(0,3),year:b.first_publish_year,isbn:b.isbn?.[0],pages:b.number_of_pages_median,url:'https://openlibrary.org'+b.key,art:art(b.cover_i&&'https://covers.openlibrary.org/b/id/'+b.cover_i+'-M.jpg')}))}
+async function wiki(q,series,signal){const ka=/[\u10A0-\u10FF]/.test(q),lang=ka?'ka':'en',word=series?(ka?'სერიალი':'television series'):(ka?'ფილმი':'film');
+ const ask=s=>getJSON('https://'+lang+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=10&prop=pageimages|extracts|description|info&inprop=url&exintro=1&explaintext=1&exsentences=3&exlimit=max&piprop=thumbnail&pithumbsize=400&pilicense=any&gsrsearch='+encodeURIComponent(s),signal);
+ let d=await ask(q+' '+word);if(!d.query)d=await ask(q);
+ const ok=p=>{const text=(p.description||'')+' '+(p.extract||'').slice(0,200);return ka?text.includes(word):series?/series|sitcom|drama/i.test(p.description||text):/\bfilm\b|\bmovie\b/i.test(p.description||text)&&!/series|director|actor|actress|festival/i.test(p.description||'')};
+ return Object.values(d.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(ok).slice(0,6).map(p=>({title:p.title.replace(/\s*\([^)]*\)$/,''),year:((p.description||'')+' '+(p.extract||'')).match(/\b(19|20)\d\d\b/)?.[0],desc:p.extract,url:p.fullurl,art:art(p.thumbnail?.source)}))}
+async function shows(q,signal){const d=await getJSON('https://api.tvmaze.com/search/shows?q='+encodeURIComponent(q),signal);
+ return d.slice(0,6).map(({show:x})=>({title:x.name,year:x.premiered?.slice(0,4),genre:(x.genres||[])[0],desc:plain(x.summary),url:x.url,art:art(x.image?.medium)}))}
+const publicSearch=(t,q,kind,signal)=>t==='book'?books(q,signal):kind!=='TV series'?wiki(q,false,signal):/[\u10A0-\u10FF]/.test(q)?wiki(q,true,signal):shows(q,signal);
 async function run(t){const s=st[t];s.ctl?.abort();const ctl=s.ctl=new AbortController();Object.assign(s,{busy:true,msg:'',list:[],sources:[],added:{}});paint(t);
  try{const sample=await window.claude?.use?.('sample');const lim=sample&&await sample.limits().catch(()=>null);
-  if(!sample||!lim?.webSearch)throw{code:'none'};
-  const res=await sample(prompt(t,s.q,s.kind),{webSearch:true,signal:ctl.signal});
-  const txt=res.text,data=JSON.parse(txt.slice(txt.indexOf('['),txt.lastIndexOf(']')+1));
+  let data,res={};
+  if(sample&&lim?.webSearch){res=await sample(prompt(t,s.q,s.kind),{webSearch:true,signal:ctl.signal});
+   const txt=res.text;data=JSON.parse(txt.slice(txt.indexOf('['),txt.lastIndexOf(']')+1))}
+  else data=await publicSearch(t,s.q,s.kind,ctl.signal);
   if(ctl!==s.ctl)return;
-  s.list=data.filter(r=>r&&str(r.title)).slice(0,6).map(r=>({title:str(r.title),orig:str(r.orig),author:str(r.author),year:num(r.year),genre:str(r.genre,60),isbn:str(r.isbn,20),pages:num(r.pages),director:str(r.director),cast:str(r.cast,300),seasons:num(r.seasons),imdb:str(r.imdb,12),desc:str(r.desc,700),url:web(str(r.url,500)),kind:s.kind,status:t==='book'?'Want to Read':'Want to Watch'}));
+  s.list=data.filter(r=>r&&str(r.title)).slice(0,6).map(r=>({title:str(r.title),orig:str(r.orig),author:str(r.author),year:num(r.year),genre:str(r.genre,60),isbn:str(r.isbn,20),pages:num(r.pages),director:str(r.director),cast:str(r.cast,300),seasons:num(r.seasons),imdb:str(r.imdb,12),desc:str(r.desc,700),url:web(str(r.url,500)),kind:s.kind,status:t==='book'?'Want to Read':'Want to Watch',art:r.art?.src?.startsWith('https://')?r.art:undefined}));
   s.sources=(res.sources||[]).filter(x=>web(x.url)).slice(0,10);
   if(!s.list.length)s.msg='Nothing was found. Try another spelling or the original title.';
  }catch(e){if(ctl!==s.ctl)return;s.msg=e?.code==='cancelled'?'':ERR[e?.code]||'The search did not work. Please try again.'}
