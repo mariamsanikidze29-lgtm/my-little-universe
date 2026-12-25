@@ -57,7 +57,7 @@ const upgradeBeforeKnow=upgrade;upgrade=function(){upgradeBeforeKnow();DB.hubLin
 /* ---------- section page ---------- */
 C.know=x=>card(x,[x.cat,x.topic,x.date,x.important&&'★ Discovery'],x.desc||x.text,`<div class="swatch" style="background:${colorOf(x.cat)}"></div>`);
 function timeline(){S.from??='';S.to??='';S.kc??='All categories';const c=S.kc,all=c==='All categories';
-const ev=[...of('know').filter(k=>all||k.cat===c).map(k=>({d:k.date,id:k.id,label:k.important?'★ Important discovery':'Learned',x:k})),
+const ev=[...of('know').filter(k=>(all||k.cat===c)&&!(k.auto&&AUTOKNOW.untouched(k))).map(k=>({d:k.date,id:k.id,label:k.important?'★ Important discovery':'Learned',x:k})),
 ...of('book').filter(b=>b.shelf==='Read'&&(all||c==='Books I Read')).map(b=>({d:b.finished,id:b.id,label:'Book finished',x:b})),
 ...of('film').filter(f=>f.status==='Watched'&&(all||c===(f.cat==='Documentary'?'Documentaries':'Movies I Watched'))).map(f=>({d:f.date,id:f.id,label:f.cat==='Documentary'?'Documentary watched':f.kind==='TV series'?'Series completed':'Movie watched',x:f}))]
 .filter(e=>e.d&&(!S.from||e.d.slice(0,7)>=S.from)&&(!S.to||e.d.slice(0,7)<=S.to)).sort((a,b)=>b.d.localeCompare(a.d));
