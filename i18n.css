@@ -1,0 +1,10 @@
+#lang{position:fixed;top:10px;right:14px;z-index:60;font:500 13px var(--sans,system-ui),'Noto Sans Georgian',sans-serif}
+#lang button{font:inherit;cursor:pointer;color:#F6E3B4;background:#14070a;border:1px solid #C6A15B}
+#lang .lang-now{padding:7px 12px;letter-spacing:.12em;box-shadow:0 2px 14px #0009}#lang i{font-style:normal;opacity:.7}
+#lang .lang-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:150px;background:#14070a;border:1px solid #C6A15B;padding:4px;box-shadow:0 12px 30px #000b}
+#lang .lang-menu[hidden]{display:none}#lang .lang-menu button{display:block;width:100%;text-align:left;border:0;padding:9px 10px;letter-spacing:0}
+#lang .lang-menu button:hover,#lang .lang-menu button.on{background:#5B1728}
+@media(min-width:861px){#main{padding-top:56px}}
+/* Georgian letters: no forced capitals, and fonts that have the script */
+html[lang=ka] *{text-transform:none!important}
+html[lang=ka] body{overflow-wrap:anywhere}
