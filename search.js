@@ -52,7 +52,11 @@ Use "" for anything you could not confirm. Never guess or invent an item, ISBN, 
 const getJSON=async(u,signal)=>{const r=await fetch(u,{signal});if(!r.ok)throw{code:'http'};return r.json()};
 const plain=h=>new DOMParser().parseFromString(String(h||''),'text/html').body.textContent||'';
 const art=u=>u?{src:u.replace(/^http:/,'https:'),ai:false}:undefined;
-async function books(q,signal){const d=await getJSON('https://openlibrary.org/search.json?limit=6&fields=key,title,author_name,first_publish_year,isbn,number_of_pages_median,cover_i&q='+encodeURIComponent(q),signal);
+/* a Georgian book title is first turned into its English one through Wikipedia */
+async function english(q,signal){if(!/[\u10A0-\u10FF]/.test(q))return'';
+ try{const d=await getJSON('https://ka.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=5&prop=langlinks&lllang=en&lllimit=max&gsrsearch='+encodeURIComponent(q),signal);
+  const hit=Object.values(d.query?.pages||{}).sort((x,y)=>x.index-y.index).find(p=>p.langlinks?.length);return hit?hit.langlinks[0]['*'].replace(/\s*\([^)]*\)$/,''):''}catch(e){if(signal.aborted)throw e;return''}}
+async function books(q,signal){q=await english(q,signal)||q;const d=await getJSON('https://openlibrary.org/search.json?limit=6&fields=key,title,author_name,first_publish_year,isbn,number_of_pages_median,cover_i&q='+encodeURIComponent(q),signal);
  return(d.docs||[]).map(b=>({title:b.title,author:(b.author_name||[]).slice(0,3),year:b.first_publish_year,isbn:b.isbn?.[0],pages:b.number_of_pages_median,url:'https://openlibrary.org'+b.key,art:art(b.cover_i&&'https://covers.openlibrary.org/b/id/'+b.cover_i+'-M.jpg')}))}
 async function wiki(q,series,signal){const ka=/[\u10A0-\u10FF]/.test(q),lang=ka?'ka':'en',word=series?(ka?'სერიალი':'television series'):(ka?'ფილმი':'film');
  const ask=s=>getJSON('https://'+lang+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=10&prop=pageimages|extracts|description|info&inprop=url&exintro=1&explaintext=1&exsentences=3&exlimit=max&piprop=thumbnail&pithumbsize=400&pilicense=any&gsrsearch='+encodeURIComponent(s),signal);
